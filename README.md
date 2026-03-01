@@ -30,13 +30,13 @@ Producer (Python) → Kafka Topic → Consumer (Python + Fraud Detector) → Pos
 
 Measured locally under sustained load:
 
-| Metric | Result |
-|---|---|
-| Producer throughput | ~94 events/sec |
-| Consumer throughput | ~102.4 events/sec |
-| Processed transactions | 16,757 |
-| Fraud flags raised | 6,480 |
-| Fraud rate | ~38.7% |
+| Metric                 | Result            |
+| ---------------------- | ----------------- |
+| Producer throughput    | ~94 events/sec    |
+| Consumer throughput    | ~102.4 events/sec |
+| Processed transactions | 16,757            |
+| Fraud flags raised     | 6,480             |
+| Fraud rate             | ~38.7%            |
 
 ## Fraud detection rules
 
@@ -70,18 +70,21 @@ cp .env.example .env
 ### 4) Run the system (3 terminals)
 
 **Terminal A: Consumer**
+
 ```bash
 source venv/bin/activate
 python -m consumer.transaction_consumer
 ```
 
 **Terminal B: Producer**
+
 ```bash
 source venv/bin/activate
 python -m producer.transaction_producer
 ```
 
 **Terminal C: Dashboard**
+
 ```bash
 source venv/bin/activate
 streamlit run dashboard/app.py
