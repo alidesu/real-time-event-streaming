@@ -13,7 +13,7 @@ DB_USER = "pipeline_user"
 DB_PASSWORD = "pipeline_pass"
 
 # Producer settings
-EVENTS_PER_SECOND = 10       # How many events to produce per second
+EVENTS_PER_SECOND = 100      # How many events to produce per second
 TOTAL_USERS = 500            # Size of the simulated user pool
 
 # Fraud detection thresholds

@@ -30,10 +30,10 @@ class FraudDetector:
         self.user_txn_counts: defaultdict[str, int] = defaultdict(int)
         self.flags_raised = 0
 
-    def check(self, event: dict) -> tuple[bool, str]:
+    def check(self, event: dict) -> tuple[bool, str | None]:
         """
         Check if a transaction is potentially fraudulent.
-        Returns (is_fraud: bool, reason: str)
+        Returns (is_fraud: bool, reason: str | None)
         """
         reasons = []
         user_id = event["user_id"]
@@ -148,5 +148,61 @@ def run_consumer():
         conn.close()
 
 
+def run_consumer_batched(batch_size: int = 50, batch_timeout_ms: int = 1000):
+    """Optimized consumer with batch processing for higher throughput."""
+    print(f"🔄 Starting BATCHED consumer — batch size: {batch_size}")
+    print(f"   Consumer group: {KAFKA_CONSUMER_GROUP}")
+    print("-" * 60)
+
+    consumer = create_consumer()
+    fraud_detector = FraudDetector()
+    conn = get_connection()
+
+    events_processed = 0
+    start_time = time.time()
+
+    try:
+        while True:
+            # Poll for a batch of messages
+            raw_messages = consumer.poll(timeout_ms=batch_timeout_ms, max_records=batch_size)
+
+            batch = []
+            for _, messages in raw_messages.items():
+                for message in messages:
+                    processed = process_event(message.value, fraud_detector)
+                    batch.append(processed)
+
+                    if processed["is_fraud"]:
+                        print(
+                            f"🚨 FRAUD ALERT | User: {processed['user_id']} | "
+                            f"Amount: ${processed['amount']:.2f} | "
+                            f"Reason: {processed['fraud_reason']}"
+                        )
+
+            if batch:
+                from database.db_utils import insert_transactions_batch
+                insert_transactions_batch(conn, batch)
+                events_processed += len(batch)
+
+            if events_processed % 500 == 0 and events_processed > 0:
+                elapsed = time.time() - start_time
+                rate = events_processed / elapsed
+                print(
+                    f"✅ Processed {events_processed} events | "
+                    f"Rate: {rate:.1f}/sec | "
+                    f"Frauds flagged: {fraud_detector.flags_raised}"
+                )
+
+    except KeyboardInterrupt:
+        elapsed = time.time() - start_time
+        print(f"\n⏹️  Stopped. Processed {events_processed} events in {elapsed:.1f}s")
+        if elapsed > 0:
+            print(f"   Throughput: {events_processed / elapsed:.1f} events/sec")
+        print(f"   Frauds flagged: {fraud_detector.flags_raised}")
+    finally:
+        consumer.close()
+        conn.close()
+
+
 if __name__ == "__main__":
-    run_consumer()
+    run_consumer_batched()
