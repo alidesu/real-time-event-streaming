@@ -1,0 +1,7 @@
+kafka-python==2.0.2
+psycopg2-binary>=2.9.9
+streamlit>=1.31.0
+pandas>=2.2.3
+faker>=22.5.1
+plotly>=5.18.0
+python-dotenv>=1.0.1
