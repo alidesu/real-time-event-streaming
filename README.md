@@ -1,24 +1,34 @@
 # 🔴 Real-Time Event Streaming Pipeline
 
-A production-style real-time transaction processing pipeline built with Python, Apache Kafka, PostgreSQL, and Streamlit.
+Production-style real-time transaction processing with **Kafka**, **Python**, **PostgreSQL**, and **Streamlit**.
 
 ![Architecture](docs/architecture.png)
 
-## 🎯 What This Project Does
+## Why this project matters
 
-- Simulates high-volume financial transaction events
-- Streams events through Kafka for decoupled processing
-- Applies real-time fraud detection rules in the consumer
-- Persists enriched events to PostgreSQL
-- Visualizes live metrics and fraud alerts in Streamlit
+This repository demonstrates a practical event-driven data pipeline that can be reused as a starter for:
 
-## 🏗️ Architecture
+- fraud and anomaly detection systems
+- real-time analytics and monitoring
+- streaming ETL pipelines
+- dashboard-first operational tooling
+
+## Features
+
+- Simulates high-volume financial transactions
+- Streams events through Kafka with producer/consumer separation
+- Enriches events with rule-based fraud detection
+- Persists processed events to PostgreSQL
+- Serves live metrics and fraud alerts in Streamlit
+- Includes unit tests for producer and consumer logic
+
+## End-to-end architecture
 
 Producer (Python) → Kafka Topic → Consumer (Python + Fraud Detector) → PostgreSQL → Streamlit Dashboard
 
-## 📊 Performance Snapshot
+## Performance snapshot
 
-Based on local stress testing:
+Measured locally under sustained load:
 
 | Metric | Result |
 |---|---|
@@ -28,98 +38,106 @@ Based on local stress testing:
 | Fraud flags raised | 6,480 |
 | Fraud rate | ~38.7% |
 
-## 🧠 Fraud Detection Rules
+## Fraud detection rules
 
-1. **High-value rule**: mark transactions above configured threshold (`FRAUD_AMOUNT_THRESHOLD`)
-2. **Velocity rule**: mark users with 3+ rapid transactions in the configured time window (`FRAUD_FREQUENCY_SECONDS`)
+1. **High-value rule**: transaction amount above `FRAUD_AMOUNT_THRESHOLD`
+2. **Velocity rule**: 3+ rapid transactions by same user within `FRAUD_FREQUENCY_SECONDS`
 
-## 🚀 Quick Start
+## Quick start
 
-### 1) Clone repository
+### 1) Clone
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/real-time-event-streaming.git
 cd real-time-event-streaming
 ```
 
-### 2) Start infrastructure
+### 2) Infrastructure
 
 ```bash
 docker compose up -d
 ```
 
-### 3) Create environment and install dependencies
+### 3) Python environment
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 ```
 
-### 4) Run services (separate terminals)
+### 4) Run the system (3 terminals)
 
-**Terminal 1 (Consumer)**
+**Terminal A: Consumer**
 ```bash
 source venv/bin/activate
 python -m consumer.transaction_consumer
 ```
 
-**Terminal 2 (Producer)**
+**Terminal B: Producer**
 ```bash
 source venv/bin/activate
 python -m producer.transaction_producer
 ```
 
-**Terminal 3 (Dashboard)**
+**Terminal C: Dashboard**
 ```bash
 source venv/bin/activate
 streamlit run dashboard/app.py
 ```
 
-Then open: http://localhost:8501
+Open http://localhost:8501
 
-## 🧪 Tests
+## Configuration
+
+Configuration is environment-driven via `.env` (loaded with `python-dotenv`).
+See [.env.example](.env.example) for all supported variables.
+
+## Testing
 
 ```bash
 source venv/bin/activate
 pytest tests/ -v
 ```
 
-Current test status: **17 passed**.
+Current status: **17 tests passing**.
 
-## 📁 Project Structure
+## Demo
+
+![Dashboard Demo](docs/demo.gif)
+
+## Repository structure
 
 ```text
 real-time-event-streaming/
-├── docker-compose.yml
-├── requirements.txt
 ├── config/
-├── producer/
 ├── consumer/
+├── producer/
 ├── database/
 ├── dashboard/
 ├── tests/
 ├── docs/
-│   ├── architecture.png
-│   └── demo.gif
+├── docker-compose.yml
+├── requirements.txt
+├── .env.example
+├── CONTRIBUTING.md
+├── LICENSE
 └── README.md
 ```
 
-## 📸 Demo
-
-![Dashboard Demo](docs/demo.gif)
-
-## 🛠️ Tech Stack
+## Tech stack
 
 - Python 3.14
-- Apache Kafka (Confluent images via Docker)
+- Apache Kafka (Confluent Docker images)
 - PostgreSQL 16
 - Streamlit + Plotly
 - Pytest
 
-## ✅ Day 8 Completion Checklist
+## Contributing
 
-- [x] README with architecture, performance metrics, quick start
-- [x] Architecture diagram included
-- [x] Demo GIF embedded
-- [x] Project polished for portfolio/GitHub
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
